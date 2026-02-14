@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal OPSEC Assessment Tool</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTE2IDJMMTMuMDkgOC4yNkw2IDlMMTAgMTNMMTAgMTlMMTYgMTZMMjIgMTlMMjIgMTNMMjYgOUwxOC45MSA4LjI2TDE2IDJaIiBmaWxsPSIjMDA3N0ZGIiBzdHJva2U9IiNGRkYiIHN0cm9rZS13aWR0aD0iMiIvPgo8L3N2Zz4K">
+    <style>
+        :root {
+            --primary-bg: #0a0e27;
+            --secondary-bg: #1a1f3a;
+            --tertiary-bg: #252b48;
+            --accent-color: #00d4aa;
+            --primary-text: #e4e6ea;
+            --secondary-text: #b8bcc8;
+            --danger: #ff4757;
+            --warning: #ffa502;
+            --success: #2ed573;
+            --info: #5352ed;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-bg) 0%, #1e293b 100%);
+            color: var(--primary-text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: var(--secondary-bg);
+            padding: 2rem 0;
+            text-align: center;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-color);
+            text-shadow: 0 0 10px rgba(0, 212, 170, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--secondary-text);
+            margin-bottom: 1rem;
+        }
+
+        .section {
+            display: none;
+            padding: 2rem 0;
+        }
+
+        .section.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .intro-section {
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .intro-content {
+            background: var(--secondary-bg);
+            padding: 3rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .feature-card {
+            background: var(--tertiary-bg);
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .progress-container {
+            background: var(--secondary-bg);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: var(--tertiary-bg);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color), var(--info));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--secondary-text);
+        }
+
+        .category {
+            background: var(--secondary-bg);
+            margin-bottom: 2rem;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .category-header {
+            background: var(--tertiary-bg);
+            padding: 1.5rem;
+            border-left: 5px solid var(--accent-color);
+        }
+
+        .category-title {
+            font-size: 1.3rem;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .category-desc {
+            color: var(--secondary-text);
+            font-size: 0.95rem;
+        }
+
+        .category-content {
+            padding: 2rem;
+        }
+
+        .question {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: var(--tertiary-bg);
+            border-radius: 10px;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .question:hover {
+            border-left-color: var(--accent-color);
+            box-shadow: 0 5px 15px rgba(0, 212, 170, 0.1);
+        }
+
+        .question-title {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--primary-text);
+        }
+
+        .question-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .radio-option, .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem;
+            background: var(--primary-bg);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .radio-option:hover, .checkbox-option:hover {
+            background: #2a2f4a;
+            transform: translateX(5px);
+        }
+
+        .radio-option input, .checkbox-option input {
+            accent-color: var(--accent-color);
+            scale: 1.2;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-color), var(--info));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 212, 170, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--tertiary-bg), #3a4063);
+            margin-right: 1rem;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 3rem;
+            padding: 1.5rem;
+            background: var(--secondary-bg);
+            border-radius: 10px;
+        }
+
+        .results-dashboard {
+            padding: 2rem 0;
+        }
+
+        .score-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .score-card {
+            background: var(--secondary-bg);
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--accent-color);
+        }
+
+        .score-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .score-label {
+            color: var(--secondary-text);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .risk-low { color: var(--success); }
+        .risk-medium { color: var(--warning); }
+        .risk-high { color: var(--danger); }
+        .risk-critical { color: #ff3742; }
+
+        .chart-container {
+            background: var(--secondary-bg);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .recommendations {
+            margin-top: 2rem;
+        }
+
+        .recommendation-card {
+            background: var(--secondary-bg);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .recommendation-priority {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .priority-high {
+            background: rgba(255, 71, 87, 0.2);
+            color: var(--danger);
+        }
+
+        .priority-medium {
+            background: rgba(255, 165, 2, 0.2);
+            color: var(--warning);
+        }
+
+        .priority-low {
+            background: rgba(46, 213, 115, 0.2);
+            color: var(--success);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--secondary-text);
+            border-top: 1px solid var(--tertiary-bg);
+            margin-top: 3rem;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+            color: var(--accent-color);
+            margin-left: 0.5rem;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--tertiary-bg);
+            color: var(--primary-text);
+            text-align: center;
+            border-radius: 6px;
+            padding: 0.5rem;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.8rem;
+            border: 1px solid var(--accent-color);
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--tertiary-bg);
+            border-top: 4px solid var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🛡️ Personal OPSEC Assessment</h1>
+            <p class="subtitle">Evaluate your digital security posture and get personalized recommendations</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Introduction Section -->
+        <section id="intro" class="section active">
+            <div class="intro-section">
+                <div class="intro-content">
+                    <h2>Secure Your Digital Life</h2>
+                    <p>In today's connected world, operational security (OPSEC) isn't just for intelligence agencies. Content creators, cybersecurity professionals, and tech enthusiasts face unique risks that require thoughtful evaluation and mitigation.</p>
+                    
+                    <div class="features">
+                        <div class="feature-card">
+                            <div class="feature-icon">🔍</div>
+                            <h3>Comprehensive Assessment</h3>
+                            <p>Evaluate 6 key areas of your digital security posture</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">📊</div>
+                            <h3>Risk Scoring</h3>
+                            <p>Get detailed risk analysis with visual breakdowns</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">💡</div>
+                            <h3>Actionable Advice</h3>
+                            <p>Receive personalized, prioritized security recommendations</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🔒</div>
+                            <h3>Privacy First</h3>
+                            <p>All processing happens locally - your data never leaves your device</p>
+                        </div>
+                    </div>
+                    
+                    <p style="margin: 2rem 0; color: var(--secondary-text);">
+                        <strong>Time required:</strong> 10-15 minutes<br>
+                        <strong>Questions:</strong> 30 comprehensive questions across 6 categories
+                    </p>
+                    
+                    <button class="btn" onclick="startAssessment()">Begin Assessment</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Assessment Section -->
+        <section id="assessment" class="section">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="progress-text" id="progress-text">Question 0 of 30</div>
+            </div>
+
+            <div id="assessment-content">
+                <!-- Dynamic content will be inserted here -->
+            </div>
+
+            <div class="navigation">
+                <button class="btn btn-secondary" id="prev-btn" onclick="previousSection()" style="display: none;">Previous</button>
+                <button class="btn" id="next-btn" onclick="nextSection()">Next Section</button>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results" class="section">
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>Calculating your OPSEC score...</p>
+            </div>
+            
+            <div id="results-content" style="display: none;">
+                <div class="results-dashboard">
+                    <h2 style="text-align: center; margin-bottom: 2rem;">Your OPSEC Assessment Results</h2>
+                    
+                    <div class="score-overview">
+                        <div class="score-card">
+                            <div class="score-number" id="overall-score">85</div>
+                            <div class="score-label">Overall Score</div>
+                        </div>
+                        <div class="score-card">
+                            <div class="score-number" id="risk-level">Medium</div>
+                            <div class="score-label">Risk Level</div>
+                        </div>
+                        <div class="score-card">
+                            <div class="score-number" id="recommendations-count">7</div>
+                            <div class="score-label">Recommendations</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3 style="margin-bottom: 1rem; color: var(--accent-color);">Category Breakdown</h3>
+                        <canvas id="categoryChart" width="400" height="200"></canvas>
+                    </div>
+
+                    <div class="recommendations">
+                        <h3 style="margin-bottom: 1rem; color: var(--accent-color);">Prioritized Recommendations</h3>
+                        <div id="recommendations-list">
+                            <!-- Recommendations will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Personal OPSEC Assessment Tool. All rights reserved to Yaniv Radunsky.</p>
+            <p style="margin-top: 0.5rem; font-size: 0.9rem;">Your privacy matters - all assessments are processed locally and no data is transmitted externally.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Assessment data structure
+        const assessmentData = {
+            categories: [
+                {
+                    id: 'social-media',
+                    title: 'Social Media Security',
+                    description: 'How you manage your presence and privacy on social platforms',
+                    questions: [
+                        {
+                            id: 'sm1',
+                            question: 'How often do you review your social media privacy settings?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Monthly or more frequently' },
+                                { value: 75, text: 'Every 3-6 months' },
+                                { value: 50, text: 'Once a year' },
+                                { value: 25, text: 'Rarely or never' }
+                            ]
+                        },
+                        {
+                            id: 'sm2',
+                            question: 'What information do you typically share on social media?',
+                            type: 'checkbox',
+                            options: [
+                                { value: -20, text: 'Real-time location updates' },
+                                { value: -15, text: 'Photos with location metadata' },
+                                { value: -10, text: 'Work schedule and travel plans' },
+                                { value: -5, text: 'Personal achievements and milestones' },
+                                { value: 20, text: 'None of the above - I\'m very selective' }
+                            ]
+                        },
+                        {
+                            id: 'sm3',
+                            question: 'Do you use your real name and photo on professional platforms like LinkedIn?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Yes, but with limited personal information' },
+                                { value: 75, text: 'Yes, with comprehensive information' },
+                                { value: 50, text: 'Partially - some details are modified' },
+                                { value: 25, text: 'No, I use pseudonyms' }
+                            ]
+                        },
+                        {
+                            id: 'sm4',
+                            question: 'How do you handle friend/connection requests from unknown people?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Always verify identity before accepting' },
+                                { value: 75, text: 'Usually accept if we have mutual connections' },
+                                { value: 50, text: 'Accept most requests' },
+                                { value: 25, text: 'Accept all requests' }
+                            ]
+                        },
+                        {
+                            id: 'sm5',
+                            question: 'Do you remove photo metadata before posting?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Always - I use tools to strip metadata' },
+                                { value: 75, text: 'Sometimes, for sensitive photos' },
+                                { value: 50, text: 'Rarely, but I\'m aware of the issue' },
+                                { value: 25, text: 'Never - I wasn\'t aware this was important' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'communication',
+                    title: 'Communication Security',
+                    description: 'How you secure your digital communications',
+                    questions: [
+                        {
+                            id: 'comm1',
+                            question: 'Which messaging apps do you primarily use for sensitive communications?',
+                            type: 'checkbox',
+                            options: [
+                                { value: 25, text: 'Signal' },
+                                { value: 20, text: 'WhatsApp' },
+                                { value: 15, text: 'Telegram (Secret Chats)' },
+                                { value: 10, text: 'iMessage' },
+                                { value: -10, text: 'SMS/Regular text messages' },
+                                { value: -20, text: 'Email for sensitive topics' }
+                            ]
+                        },
+                        {
+                            id: 'comm2',
+                            question: 'How do you handle voice calls for sensitive discussions?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Use encrypted calling apps (Signal, Wire, etc.)' },
+                                { value: 75, text: 'Standard phone calls, but avoid sensitive topics' },
+                                { value: 50, text: 'Regular phone calls with some caution' },
+                                { value: 25, text: 'Don\'t consider call security' }
+                            ]
+                        },
+                        {
+                            id: 'comm3',
+                            question: 'How do you share files containing sensitive information?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Encrypted file sharing services with expiration' },
+                                { value: 75, text: 'Password-protected cloud storage' },
+                                { value: 50, text: 'Regular cloud storage (Dropbox, Google Drive)' },
+                                { value: 25, text: 'Email attachments' }
+                            ]
+                        },
+                        {
+                            id: 'comm4',
+                            question: 'Do you use different email addresses for different purposes?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Yes, separate emails for work, personal, shopping, etc.' },
+                                { value: 75, text: 'Yes, work and personal are separate' },
+                                { value: 50, text: 'Considering it, but haven\'t implemented' },
+                                { value: 25, text: 'No, I use one main email for everything' }
+                            ]
+                        },
+                        {
+                            id: 'comm5',
+                            question: 'How often do you enable disappearing messages in your messaging apps?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Always, for all sensitive conversations' },
+                                { value: 75, text: 'Often, for work-related discussions' },
+                                { value: 50, text: 'Sometimes, when I remember' },
+                                { value: 25, text: 'Never use this feature' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'professional',
+                    title: 'Professional Online Presence',
+                    description: 'How you manage your work-related digital footprint',
+                    questions: [
+                        {
+                            id: 'prof1',
+                            question: 'How much work-related information do you share on professional platforms?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Limited - just necessary professional details' },
+                                { value: 75, text: 'Moderate - job title, company, general responsibilities' },
+                                { value: 50, text: 'Detailed - specific projects and achievements' },
+                                { value: 25, text: 'Comprehensive - detailed work history and projects' }
+                            ]
+                        },
+                        {
+                            id: 'prof2',
+                            question: 'Do you post about work travel or conferences?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Never post in real-time, maybe after returning' },
+                                { value: 75, text: 'Occasionally, with minimal location details' },
+                                { value: 50, text: 'Often share conference experiences' },
+                                { value: 25, text: 'Always share travel and events in real-time' }
+                            ]
+                        },
+                        {
+                            id: 'prof3',
+                            question: 'How do you handle work-related photos and screenshots?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Never post work screens, carefully review any work photos' },
+                                { value: 75, text: 'Sometimes share, but blur sensitive information' },
+                                { value: 50, text: 'Share occasionally without much review' },
+                                { value: 25, text: 'Regularly share work environment photos/screens' }
+                            ]
+                        },
+                        {
+                            id: 'prof4',
+                            question: 'How visible is your professional network?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Private connections list, selective about who I connect with' },
+                                { value: 75, text: 'Some privacy settings, moderate network visibility' },
+                                { value: 50, text: 'Standard settings, most connections visible' },
+                                { value: 25, text: 'Public connections, open networking approach' }
+                            ]
+                        },
+                        {
+                            id: 'prof5',
+                            question: 'Do you use work email for personal services or accounts?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Never - strict separation' },
+                                { value: 75, text: 'Rarely, only for urgent situations' },
+                                { value: 50, text: 'Sometimes, for convenience' },
+                                { value: 25, text: 'Often, it\'s my primary email' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'personal-info',
+                    title: 'Personal Information Management',
+                    description: 'How you protect and manage your personal data',
+                    questions: [
+                        {
+                            id: 'pi1',
+                            question: 'What is your password strategy?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Unique passwords + password manager + 2FA everywhere' },
+                                { value: 75, text: 'Password manager with mostly unique passwords' },
+                                { value: 50, text: 'Some password reuse, but strong passwords' },
+                                { value: 25, text: 'Reuse passwords across multiple services' }
+                            ]
+                        },
+                        {
+                            id: 'pi2',
+                            question: 'How many services have you enabled 2FA/MFA on?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'All critical services (email, banking, work, cloud storage)' },
+                                { value: 75, text: 'Most important services' },
+                                { value: 50, text: 'Some services, working on adding more' },
+                                { value: 25, text: 'Very few or no services' }
+                            ]
+                        },
+                        {
+                            id: 'pi3',
+                            question: 'How do you handle personal information in online forms?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Minimal info, fake data when possible, separate email for signups' },
+                                { value: 75, text: 'Real info only when necessary, use fake data for marketing' },
+                                { value: 50, text: 'Usually provide real information' },
+                                { value: 25, text: 'Always provide complete, accurate information' }
+                            ]
+                        },
+                        {
+                            id: 'pi4',
+                            question: 'How often do you audit your online accounts and subscriptions?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Quarterly - I actively remove unused accounts' },
+                                { value: 75, text: 'Annually - I do a yearly cleanup' },
+                                { value: 50, text: 'Rarely - only when I remember' },
+                                { value: 25, text: 'Never - accounts accumulate over time' }
+                            ]
+                        },
+                        {
+                            id: 'pi5',
+                            question: 'How do you protect your financial information online?',
+                            type: 'checkbox',
+                            options: [
+                                { value: 20, text: 'Use virtual/temporary credit card numbers' },
+                                { value: 15, text: 'Monitor bank/credit card statements weekly' },
+                                { value: 15, text: 'Use different cards for different purposes' },
+                                { value: 10, text: 'Enable all available security alerts' },
+                                { value: -10, text: 'Save payment info on multiple websites' },
+                                { value: -15, text: 'Use debit cards for online purchases' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'device-network',
+                    title: 'Device and Network Security',
+                    description: 'How you secure your devices and network connections',
+                    questions: [
+                        {
+                            id: 'dn1',
+                            question: 'How do you secure your mobile devices?',
+                            type: 'checkbox',
+                            options: [
+                                { value: 20, text: 'Strong screen lock (biometric + PIN/password)' },
+                                { value: 15, text: 'Automatic screen lock timeout (≤5 minutes)' },
+                                { value: 15, text: 'Remote wipe capability enabled' },
+                                { value: 10, text: 'App permissions regularly reviewed' },
+                                { value: 10, text: 'Only install apps from official stores' },
+                                { value: -10, text: 'Often connect to public WiFi without VPN' }
+                            ]
+                        },
+                        {
+                            id: 'dn2',
+                            question: 'How do you handle public WiFi?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Always use VPN, avoid sensitive activities' },
+                                { value: 75, text: 'Use VPN most of the time' },
+                                { value: 50, text: 'Connect but avoid sensitive activities' },
+                                { value: 25, text: 'Connect and use normally' }
+                            ]
+                        },
+                        {
+                            id: 'dn3',
+                            question: 'How often do you update your devices and software?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Automatic updates enabled, install critical updates immediately' },
+                                { value: 75, text: 'Install updates within a few days of release' },
+                                { value: 50, text: 'Update monthly or when convenient' },
+                                { value: 25, text: 'Update rarely, only when forced' }
+                            ]
+                        },
+                        {
+                            id: 'dn4',
+                            question: 'How do you backup important data?',
+                            type: 'checkbox',
+                            options: [
+                                { value: 20, text: 'Encrypted cloud backup' },
+                                { value: 15, text: 'Local encrypted backup (external drive)' },
+                                { value: 15, text: 'Regular backup testing/verification' },
+                                { value: 10, text: 'Version control for important documents' },
+                                { value: -20, text: 'No regular backup strategy' }
+                            ]
+                        },
+                        {
+                            id: 'dn5',
+                            question: 'What security software do you use?',
+                            type: 'checkbox',
+                            options: [
+                                { value: 15, text: 'Reputable antivirus/anti-malware' },
+                                { value: 20, text: 'VPN service' },
+                                { value: 15, text: 'Firewall (software or hardware)' },
+                                { value: 10, text: 'Ad blocker' },
+                                { value: 10, text: 'DNS filtering service' },
+                                { value: -10, text: 'No additional security software' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'digital-footprint',
+                    title: 'Digital Footprint Awareness',
+                    description: 'How well you monitor and control your online presence',
+                    questions: [
+                        {
+                            id: 'df1',
+                            question: 'How often do you search for yourself online?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Monthly - I monitor my digital footprint actively' },
+                                { value: 75, text: 'Every few months' },
+                                { value: 50, text: 'Once or twice a year' },
+                                { value: 25, text: 'Never or very rarely' }
+                            ]
+                        },
+                        {
+                            id: 'df2',
+                            question: 'Are you aware of data brokers and people search sites?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Yes, and I actively opt-out from them' },
+                                { value: 75, text: 'Yes, and I\'ve opted out from some' },
+                                { value: 50, text: 'Aware but haven\'t taken action' },
+                                { value: 25, text: 'Not aware or don\'t consider it important' }
+                            ]
+                        },
+                        {
+                            id: 'df3',
+                            question: 'How do you handle old social media posts and photos?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Regularly review and delete old content' },
+                                { value: 75, text: 'Occasionally clean up old posts' },
+                                { value: 50, text: 'Rarely review old content' },
+                                { value: 25, text: 'Never delete old posts/photos' }
+                            ]
+                        },
+                        {
+                            id: 'df4',
+                            question: 'Do you have a plan for your digital legacy?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Yes, documented plan with trusted person having access' },
+                                { value: 75, text: 'Partially planned, some accounts have legacy settings' },
+                                { value: 50, text: 'Haven\'t planned but think it\'s important' },
+                                { value: 25, text: 'Haven\'t considered digital legacy planning' }
+                            ]
+                        },
+                        {
+                            id: 'df5',
+                            question: 'How aware are you of what information companies collect about you?',
+                            type: 'radio',
+                            options: [
+                                { value: 100, text: 'Very aware - I read privacy policies and request data exports' },
+                                { value: 75, text: 'Somewhat aware - I pay attention to major privacy issues' },
+                                { value: 50, text: 'Basic awareness of general data collection' },
+                                { value: 25, text: 'Not very aware of data collection practices' }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        };
+
+        // State management
+        let currentSection = 0;
+        let currentQuestion = 0;
+        let answers = {};
+        let totalQuestions = 0;
+
+        // Calculate total questions
+        assessmentData.categories.forEach(category => {
+            totalQuestions += category.questions.length;
+        });
+
+        // Initialize the application
+        function startAssessment() {
+            document.getElementById('intro').classList.remove('active');
+            document.getElementById('assessment').classList.add('active');
+            renderCurrentSection();
+        }
+
+        function renderCurrentSection() {
+            const category = assessmentData.categories[currentSection];
+            const content = document.getElementById('assessment-content');
+            
+            let questionsInCurrentSection = 0;
+            for(let i = 0; i < currentSection; i++) {
+                questionsInCurrentSection += assessmentData.categories[i].questions.length;
+            }
+            
+            let html = `
+                <div class="category">
+                    <div class="category-header">
+                        <h2 class="category-title">${category.title}</h2>
+                        <p class="category-desc">${category.description}</p>
+                    </div>
+                    <div class="category-content">
+            `;
+
+            category.questions.forEach((question, index) => {
+                html += `
+                    <div class="question">
+                        <h3 class="question-title">
+                            ${questionsInCurrentSection + index + 1}. ${question.question}
+                            ${question.tooltip ? `<span class="tooltip">❓<span class="tooltiptext">${question.tooltip}</span></span>` : ''}
+                        </h3>
+                        <div class="question-options">
+                `;
+
+                question.options.forEach((option, optIndex) => {
+                    const inputType = question.type === 'radio' ? 'radio' : 'checkbox';
+                    const name = question.type === 'radio' ? question.id : `${question.id}_${optIndex}`;
+                    const isChecked = answers[question.id] && (
+                        question.type === 'radio' ? answers[question.id] === option.value : 
+                        answers[question.id].includes(option.value)
+                    );
+                    
+                    html += `
+                        <label class="${inputType}-option">
+                            <input type="${inputType}" 
+                                   name="${name}" 
+                                   value="${option.value}"
+                                   ${isChecked ? 'checked' : ''}
+                                   onchange="handleAnswerChange('${question.id}', this, '${question.type}')">
+                            <span>${option.text}</span>
+                        </label>
+                    `;
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                    </div>
+                </div>
+            `;
+
+            content.innerHTML = html;
+            updateProgress();
+            updateNavigationButtons();
+        }
+
+        function handleAnswerChange(questionId, element, type) {
+            if (type === 'radio') {
+                answers[questionId] = parseInt(element.value);
+            } else {
+                if (!answers[questionId]) {
+                    answers[questionId] = [];
+                }
+                
+                if (element.checked) {
+                    answers[questionId].push(parseInt(element.value));
+                } else {
+                    answers[questionId] = answers[questionId].filter(val => val !== parseInt(element.value));
+                }
+            }
+        }
+
+        function updateProgress() {
+            const answeredQuestions = Object.keys(answers).length;
+            const progressPercent = (answeredQuestions / totalQuestions) * 100;
+            
+            document.getElementById('progress-fill').style.width = progressPercent + '%';
+            document.getElementById('progress-text').textContent = `Question ${answeredQuestions} of ${totalQuestions}`;
+        }
+
+        function updateNavigationButtons() {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            
+            if (currentSection === 0) {
+                prevBtn.style.display = 'none';
+            } else {
+                prevBtn.style.display = 'block';
+            }
+            
+            if (currentSection === assessmentData.categories.length - 1) {
+                nextBtn.textContent = 'View Results';
+            } else {
+                nextBtn.textContent = 'Next Section';
+            }
+        }
+
+        function nextSection() {
+            if (currentSection < assessmentData.categories.length - 1) {
+                currentSection++;
+                renderCurrentSection();
+            } else {
+                showResults();
+            }
+        }
+
+        function previousSection() {
+            if (currentSection > 0) {
+                currentSection--;
+                renderCurrentSection();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('assessment').classList.remove('active');
+            document.getElementById('results').classList.add('active');
+            
+            // Show loading animation
+            setTimeout(() => {
+                calculateResults();
+            }, 2000);
+        }
+
+        function calculateResults() {
+            const results = {
+                categories: {},
+                overall: 0,
+                recommendations: []
+            };
+
+            // Calculate scores for each category
+            assessmentData.categories.forEach(category => {
+                let categoryScore = 0;
+                let maxPossibleScore = 0;
+                let totalQuestions = category.questions.length;
+                
+                category.questions.forEach(question => {
+                    const answer = answers[question.id];
+                    if (answer !== undefined) {
+                        if (question.type === 'radio') {
+                            categoryScore += answer;
+                            maxPossibleScore += 100;
+                        } else {
+                            const scores = Array.isArray(answer) ? answer : [answer];
+                            scores.forEach(score => categoryScore += score);
+                            maxPossibleScore += Math.max(...question.options.map(opt => opt.value));
+                        }
+                    }
+                });
+                
+                // Normalize to 0-100 scale
+                const normalizedScore = Math.max(0, Math.min(100, (categoryScore / maxPossibleScore) * 100));
+                results.categories[category.id] = {
+                    title: category.title,
+                    score: Math.round(normalizedScore),
+                    maxScore: 100
+                };
+            });
+
+            // Calculate overall score
+            const categoryScores = Object.values(results.categories).map(cat => cat.score);
+            results.overall = Math.round(categoryScores.reduce((sum, score) => sum + score, 0) / categoryScores.length);
+
+            // Generate recommendations
+            results.recommendations = generateRecommendations(results);
+
+            // Display results
+            displayResults(results);
+        }
+
+        function generateRecommendations(results) {
+            const recommendations = [];
+            
+            // Recommendation database
+            const recDatabase = {
+                'social-media': {
+                    low: [
+                        { priority: 'high', text: 'Review and tighten your social media privacy settings immediately', impact: 'Prevents personal information exposure to strangers and data miners' },
+                        { priority: 'high', text: 'Enable two-factor authentication on all social media accounts', impact: 'Prevents unauthorized access even if passwords are compromised' },
+                        { priority: 'medium', text: 'Audit your friend/follower lists and remove unknown connections', impact: 'Reduces exposure to potential fake accounts and social engineering attempts' }
+                    ],
+                    medium: [
+                        { priority: 'medium', text: 'Consider using a tool to remove metadata from photos before posting', impact: 'Prevents location and device information leakage' },
+                        { priority: 'low', text: 'Set up Google Alerts for your name to monitor online mentions', impact: 'Helps you stay aware of your digital footprint' }
+                    ],
+                    high: [
+                        { priority: 'low', text: 'Consider creating separate social media personas for different purposes', impact: 'Provides better compartmentalization of personal and professional life' }
+                    ]
+                },
+                'communication': {
+                    low: [
+                        { priority: 'high', text: 'Switch to encrypted messaging apps like Signal for sensitive communications', impact: 'Protects private conversations from interception and surveillance' },
+                        { priority: 'high', text: 'Stop using SMS for sensitive information - use encrypted alternatives', impact: 'SMS is unencrypted and easily intercepted' },
+                        { priority: 'medium', text: 'Create separate email addresses for different purposes (work, personal, shopping)', impact: 'Reduces impact of email breaches and improves privacy' }
+                    ],
+                    medium: [
+                        { priority: 'medium', text: 'Enable disappearing messages for sensitive conversations', impact: 'Reduces long-term data exposure if devices are compromised' },
+                        { priority: 'low', text: 'Use encrypted email providers like ProtonMail for sensitive communications', impact: 'Provides end-to-end encryption for email communications' }
+                    ],
+                    high: [
+                        { priority: 'low', text: 'Consider using burner phone numbers for online services', impact: 'Provides additional layer of privacy for online accounts' }
+                    ]
+                },
+                'professional': {
+                    low: [
+                        { priority: 'high', text: 'Limit work-related information sharing on social media', impact: 'Prevents social engineering attacks targeting your workplace' },
+                        { priority: 'medium', text: 'Never post real-time travel or conference location updates', impact: 'Prevents physical security risks and targeted attacks' },
+                        { priority: 'medium', text: 'Review and remove work-related photos that might reveal sensitive information', impact: 'Prevents accidental disclosure of confidential information' }
+                    ],
+                    medium: [
+                        { priority: 'medium', text: 'Separate your personal and professional online presence more clearly', impact: 'Reduces risk of professional reputation damage from personal posts' }
+                    ],
+                    high: [
+                        { priority: 'low', text: 'Consider using a professional headshot instead of casual photos on LinkedIn', impact: 'Maintains professional image while reducing personal information exposure' }
+                    ]
+                },
+                'personal-info': {
+                    low: [
+                        { priority: 'high', text: 'Immediately set up a password manager and enable 2FA on all critical accounts', impact: 'Drastically reduces risk of account compromise from password attacks' },
+                        { priority: 'high', text: 'Stop reusing passwords - each account should have a unique, strong password', impact: 'Prevents cascade failures when one account is breached' },
+                        { priority: 'medium', text: 'Audit your online accounts and delete unused services', impact: 'Reduces attack surface and data exposure from forgotten accounts' }
+                    ],
+                    medium: [
+                        { priority: 'medium', text: 'Use fake information for non-critical signups and marketing forms', impact: 'Reduces personal data collection by companies' },
+                        { priority: 'low', text: 'Set up virtual credit card numbers for online purchases', impact: 'Limits financial exposure from merchant breaches' }
+                    ],
+                    high: [
+                        { priority: 'low', text: 'Consider identity monitoring services to track data breaches', impact: 'Early warning system for when your data appears in breaches' }
+                    ]
+                },
+                'device-network': {
+                    low: [
+                        { priority: 'high', text: 'Set up automatic security updates on all devices', impact: 'Ensures critical security patches are applied promptly' },
+                        { priority: 'high', text: 'Use a VPN, especially on public WiFi networks', impact: 'Encrypts your internet traffic and hides your location' },
+                        { priority: 'medium', text: 'Enable remote wipe capabilities on your mobile devices', impact: 'Allows you to protect data if devices are lost or stolen' }
+                    ],
+                    medium: [
+                        { priority: 'medium', text: 'Implement a regular backup strategy with encryption', impact: 'Protects against data loss from ransomware and device failure' },
+                        { priority: 'low', text: 'Consider using a DNS filtering service to block malicious websites', impact: 'Provides additional protection against phishing and malware' }
+                    ],
+                    high: [
+                        { priority: 'low', text: 'Review and minimize app permissions on your mobile devices', impact: 'Reduces unnecessary data access by applications' }
+                    ]
+                },
+                'digital-footprint': {
+                    low: [
+                        { priority: 'high', text: 'Start regularly searching for your name online and monitoring your digital footprint', impact: 'Helps you identify and address privacy issues proactively' },
+                        { priority: 'medium', text: 'Opt out from major people search sites and data brokers', impact: 'Reduces availability of your personal information online' },
+                        { priority: 'medium', text: 'Clean up old social media posts and photos that might be compromising', impact: 'Reduces long-term exposure of personal information' }
+                    ],
+                    medium: [
+                        { priority: 'medium', text: 'Set up legacy access for your important digital accounts', impact: 'Ensures loved ones can access important accounts if needed' }
+                    ],
+                    high: [
+                        { priority: 'low', text: 'Consider using privacy-focused search engines like DuckDuckGo', impact: 'Reduces tracking and profiling by search engines' }
+                    ]
+                }
+            };
+
+            // Generate recommendations based on category scores
+            Object.keys(results.categories).forEach(categoryId => {
+                const score = results.categories[categoryId].score;
+                let recs;
+                
+                if (score < 40) {
+                    recs = recDatabase[categoryId]?.low || [];
+                } else if (score < 70) {
+                    recs = recDatabase[categoryId]?.medium || [];
+                } else {
+                    recs = recDatabase[categoryId]?.high || [];
+                }
+                
+                recs.forEach(rec => {
+                    recommendations.push({
+                        category: results.categories[categoryId].title,
+                        ...rec
+                    });
+                });
+            });
+
+            // Sort by priority
+            const priorityOrder = { 'high': 0, 'medium': 1, 'low': 2 };
+            recommendations.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+
+            return recommendations.slice(0, 10); // Limit to top 10 recommendations
+        }
+
+        function displayResults(results) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('results-content').style.display = 'block';
+
+            // Update overall score
+            document.getElementById('overall-score').textContent = results.overall;
+            
+            // Determine risk level
+            let riskLevel, riskClass;
+            if (results.overall >= 80) {
+                riskLevel = 'Low';
+                riskClass = 'risk-low';
+            } else if (results.overall >= 60) {
+                riskLevel = 'Medium';
+                riskClass = 'risk-medium';
+            } else if (results.overall >= 40) {
+                riskLevel = 'High';
+                riskClass = 'risk-high';
+            } else {
+                riskLevel = 'Critical';
+                riskClass = 'risk-critical';
+            }
+            
+            const riskElement = document.getElementById('risk-level');
+            riskElement.textContent = riskLevel;
+            riskElement.className = `score-number ${riskClass}`;
+
+            document.getElementById('recommendations-count').textContent = results.recommendations.length;
+
+            // Create category chart
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: Object.values(results.categories).map(cat => cat.title),
+                    datasets: [{
+                        label: 'Your Score',
+                        data: Object.values(results.categories).map(cat => cat.score),
+                        backgroundColor: 'rgba(0, 212, 170, 0.2)',
+                        borderColor: '#00d4aa',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#00d4aa'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#e4e6ea'
+                            }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                color: '#b8bcc8'
+                            },
+                            grid: {
+                                color: '#3a4063'
+                            },
+                            pointLabels: {
+                                color: '#e4e6ea'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Display recommendations
+            const recsContainer = document.getElementById('recommendations-list');
+            recsContainer.innerHTML = results.recommendations.map(rec => `
+                <div class="recommendation-card">
+                    <span class="recommendation-priority priority-${rec.priority}">${rec.priority} priority</span>
+                    <h4>${rec.text}</h4>
+                    <p style="color: var(--secondary-text); margin-top: 0.5rem;">${rec.impact}</p>
+                    <small style="color: var(--accent-color);">Category: ${rec.category}</small>
+                </div>
+            `).join('');
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Any initialization code can go here
+        });
+    </script>
+</body>
+</html>
